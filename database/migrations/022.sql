@@ -1,0 +1,1 @@
+CREATE INDEX idx_documents_kind_due ON documents(kind,due,source_id);

@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS role_warehouses(role_id INT NOT NULL,warehouse_id INT NOT NULL,PRIMARY KEY(role_id,warehouse_id),FOREIGN KEY(role_id) REFERENCES roles(id),FOREIGN KEY(warehouse_id) REFERENCES catalog(id)) ENGINE=InnoDB;

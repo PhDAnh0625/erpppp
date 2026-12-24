@@ -1,0 +1,1 @@
+UPDATE documents so JOIN (SELECT source_id,COUNT(*) n FROM documents WHERE kind='deliveries' GROUP BY source_id HAVING SUM(status='DELIVERED')=COUNT(*)) d ON so.id=d.source_id SET so.status='DELIVERED' WHERE so.kind='sales-orders' AND so.status='SHIPPED';

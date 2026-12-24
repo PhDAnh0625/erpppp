@@ -1,0 +1,1 @@
+UPDATE users SET name='Quản trị hệ thống' WHERE username='admin' AND name='Quản trị FreshERP';

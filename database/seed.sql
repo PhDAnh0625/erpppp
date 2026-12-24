@@ -1,0 +1,1 @@
+INSERT INTO roles(name) VALUES ('Quản trị viên'),('Giám đốc'),('Trưởng mua hàng'),('Nhân viên mua hàng'),('Quản lý kho'),('Nhân viên kho'),('Quản lý sản xuất'),('Nhân viên sản xuất'),('Trưởng QA'),('Nhân viên QC'),('Nhân viên bán hàng'),('Kế toán'),('Giao nhận');

@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS file_links(version_id INT NOT NULL,resource VARCHAR(48) NOT NULL,target_id INT NOT NULL,PRIMARY KEY(version_id,resource,target_id),INDEX(resource,target_id),FOREIGN KEY(version_id) REFERENCES file_versions(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

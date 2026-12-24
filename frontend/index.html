@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/icon.svg" />
+    <title>Phần mềm quản lý doanh nghiệp</title>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/vendor/icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/vendor/inter/index.css" />
+    <link rel="stylesheet" href="/vendor/inter/500.css" />
+    <link rel="stylesheet" href="/vendor/inter/600.css" />
+    <link rel="stylesheet" href="/vendor/inter/700.css" />
+    <link rel="stylesheet" href="/assets/css/app.css" />
+    <script defer src="/vendor/chart/chart.umd.js"></script>
+    <script defer src="/assets/js/app.js"></script>
+    <script defer src="/assets/js/extension.js"></script>
+  </head>
+  <body>
+    <section id="login" hidden>
+      <div class="intro">
+        <div class="brand">
+          <img src="/icon.svg" alt="" /><span
+            >Phần mềm quản lý doanh nghiệp</span
+          >
+        </div>
+        <div>
+          <small>QUẢN TRỊ SẢN XUẤT THỰC PHẨM</small>
+          <h1>Từ nguyên liệu<br />đến bàn ăn.</h1>
+          <p>
+            Theo dõi từng lô hàng xuyên suốt quá trình sản xuất và giao nhận.
+          </p>
+        </div>
+        <div class="chain">
+          <i class="bi bi-box-seam"></i> Kho <span>→</span
+          ><i class="bi bi-gear"></i> Sản xuất <span>→</span
+          ><i class="bi bi-truck"></i> Giao nhận
+        </div>
+      </div>
+      <form id="sign">
+        <div class="logo">
+          <img src="/icon.svg" alt="" /><span
+            >Phần mềm quản lý doanh nghiệp</span
+          >
+        </div>
+        <h2>Đăng nhập</h2>
+        <p class="muted">Sử dụng tài khoản do doanh nghiệp cấp.</p>
+        <label
+          >Tên đăng nhập<input
+            class="form-control"
+            name="username"
+            autocomplete="username"
+            required
+            autofocus
+        /></label>
+        <label
+          >Mật khẩu<input
+            class="form-control"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+        /></label>
+        <button class="btn btn-success w-100 mt-3">
+          Đăng nhập <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+        <p id="loginError" role="alert"></p>
+      </form>
+    </section>
+    <div id="shell" hidden>
+      <aside>
+        <div class="brand">
+          <img src="/icon.svg" alt="" /><span
+            >Phần mềm quản lý doanh nghiệp</span
+          >
+        </div>
+        <nav></nav>
+        <footer>
+          <button data-act="profile"><i class="bi bi-gear"></i>Cài đặt</button
+          ><button data-act="logout">
+            <i class="bi bi-box-arrow-left"></i>Đăng xuất
+          </button>
+        </footer>
+      </aside>
+      <header>
+        <button data-act="menu" aria-label="Thu gọn">
+          <i class="bi bi-list"></i></button
+        ><span id="crumb"></span>
+        <div class="finder">
+          <i class="bi bi-search"></i
+          ><input
+            id="find"
+            placeholder="Tìm chức năng…"
+            aria-label="Tìm chức năng"
+          />
+          <div id="matches"></div>
+        </div>
+        <button id="bell" data-act="alerts" aria-label="Cảnh báo">
+          <i class="bi bi-bell"></i></button
+        ><button id="person" data-act="profile"></button>
+      </header>
+      <main></main>
+    </div>
+    <dialog><article></article></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+INSERT IGNORE INTO role_permissions(role_id,permission) SELECT id,'deliveries.approve' FROM roles WHERE name='Trưởng QA' UNION ALL SELECT id,'purchase-receipts.cancel' FROM roles WHERE name='Quản lý kho';

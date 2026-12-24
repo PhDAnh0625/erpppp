@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS employee_accounts(employee_id INT PRIMARY KEY,user_id INT NOT NULL UNIQUE,FOREIGN KEY(employee_id) REFERENCES catalog(id),FOREIGN KEY(user_id) REFERENCES users(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

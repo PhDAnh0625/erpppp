@@ -1,0 +1,1 @@
+INSERT IGNORE INTO role_permissions(role_id,permission) SELECT id, 'planning.view' FROM roles WHERE name IN ('Quản trị viên','Giám đốc','Quản lý sản xuất') UNION ALL SELECT id,'profit.view' FROM roles WHERE name IN ('Quản trị viên','Giám đốc','Kế toán') UNION ALL SELECT id,'replenishment.view' FROM roles WHERE name IN ('Quản trị viên','Giám đốc','Quản lý kho');

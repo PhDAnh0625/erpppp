@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS file_alerts(version_id INT NOT NULL,days_left INT NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(version_id,days_left),FOREIGN KEY(version_id) REFERENCES file_versions(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

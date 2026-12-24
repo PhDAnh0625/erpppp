@@ -1,0 +1,1 @@
+UPDATE items i JOIN documents d ON d.id=i.doc_id JOIN (SELECT m.doc_id,SUM(-m.qty*src.price) cost FROM movements m JOIN lots l ON m.lot_id=l.id JOIN items src ON src.id=l.item_id WHERE m.qty<0 GROUP BY m.doc_id) t ON t.doc_id=d.id SET i.price=ROUND(t.cost/i.qty,2) WHERE d.kind='manufacturing-orders' AND d.status='COMPLETED' AND i.lot_id=d.attrs->>'$.output' AND i.price=0;

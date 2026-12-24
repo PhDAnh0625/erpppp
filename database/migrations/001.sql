@@ -1,0 +1,1 @@
+ALTER TABLE items ADD CONSTRAINT fk_items_lot FOREIGN KEY(lot_id) REFERENCES lots(id);

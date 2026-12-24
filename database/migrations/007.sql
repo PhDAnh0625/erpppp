@@ -1,0 +1,1 @@
+INSERT IGNORE INTO role_permissions(role_id,permission) SELECT id,'comparison.view' FROM roles WHERE name IN ('Quản trị viên','Giám đốc','Trưởng mua hàng','Nhân viên mua hàng') UNION ALL SELECT id,'offers.confirm' FROM roles WHERE name IN ('Trưởng mua hàng','Nhân viên mua hàng') UNION ALL SELECT id,'quotations.confirm' FROM roles WHERE name='Nhân viên bán hàng';

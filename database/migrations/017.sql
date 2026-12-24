@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS batch_charges(source_id INT NOT NULL,mo_id INT NOT NULL,kind VARCHAR(20) NOT NULL,amount DECIMAL(20,2) NOT NULL,PRIMARY KEY(source_id,mo_id),FOREIGN KEY(source_id) REFERENCES documents(id),FOREIGN KEY(mo_id) REFERENCES documents(id),CHECK(amount>=0)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

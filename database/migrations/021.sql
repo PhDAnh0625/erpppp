@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS extension_refs(kind VARCHAR(48) NOT NULL,ref_code VARCHAR(120) NOT NULL,doc_id INT NOT NULL,PRIMARY KEY(kind,ref_code),FOREIGN KEY(doc_id) REFERENCES documents(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
