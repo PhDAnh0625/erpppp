@@ -3658,3 +3658,31 @@ Ghi nguyên văn từng yêu cầu mới vào cuối `prompt.md` theo thứ tự
 ## 21. Chuẩn bị triển khai Railway
 
 > cập nhật để tôi dùng railway để public link web
+
+## 22. Hoàn tất cấu hình Railway qua GitHub
+
+```text
+Chuẩn bị toàn bộ dự án ERP hiện tại để triển khai
+lên Railway thông qua GitHub repository
+phdanh0625/erpppp.
+
+Yêu cầu:
+1. Kiểm tra và sửa cấu hình production.
+2. Hỗ trợ process.env.PORT và host 0.0.0.0.
+3. Tách cấu hình MySQL local và Railway.
+4. Loại bỏ URL localhost cố định trong frontend.
+5. Kiểm tra Express phục vụ frontend và REST API.
+6. Tạo script khởi chạy tương thích Linux/Railway.
+7. Chuẩn bị migration và seed database an toàn.
+8. Tạo file .env.example đầy đủ.
+9. Tạo railway.json nếu cần thiết.
+10. Kiểm tra .gitignore và bảo mật thông tin.
+11. Tạo file DEPLOY.md hướng dẫn triển khai chi tiết,
+    liệt kê chính xác các Variables cần nhập trên Railway.
+12. Kiểm thử và đảm bảo localhost vẫn hoạt động.
+
+Giữ nguyên giao diện, dữ liệu và các nghiệp vụ ERP
+hiện có. Không reset database cục bộ.
+
+Trực tiếp chỉnh sửa mã nguồn và kiểm thử.
+```

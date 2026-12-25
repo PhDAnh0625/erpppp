@@ -3,6 +3,7 @@ const db = require("../backend/src/repositories/db");
 const { defs, rights } = require("../backend/src/definitions");
 const { check } = require("../backend/src/validators/input");
 const { migrate } = require("./setup");
+const { validateProduction } = require("../backend/src/config");
 
 async function bootstrapAdmin(c, password) {
   const existing = await c.one("SELECT id FROM users LIMIT 1");
@@ -42,14 +43,12 @@ async function prepare() {
     process.env.NODE_ENV === "production",
     "Lệnh này chỉ dùng trong môi trường production.",
   );
-  for (const key of ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"])
-    check(process.env[key], "Thiếu biến " + key);
+  validateProduction();
   check(
     !["fresh_erp", "fresh_erp_test"].includes(db.database) ||
       !["127.0.0.1", "localhost", "::1"].includes(process.env.DB_HOST),
     "Thiết lập DB_HOST để trỏ đến dịch vụ MySQL trên Railway.",
   );
-  require("../backend/src/middlewares/auth");
   const lockConnection = await db.pool.getConnection();
   const lockName = "erp-deploy:" + db.database.slice(0, 52);
   try {

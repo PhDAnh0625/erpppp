@@ -3,6 +3,8 @@ const express = require("express"),
   api = express.Router(),
   helmet = require("helmet"),
   db = require("./repositories/db");
+const { join } = require("node:path");
+const { root } = require("./config");
 const { ok, install } = require("./middlewares/auth");
 const swagger = require("swagger-ui-express");
 app.disable("x-powered-by");
@@ -45,9 +47,9 @@ for (let [key, path] of Object.entries({
   chart: "chart.js/dist",
   inter: "@fontsource/inter",
 }))
-  app.use("/vendor/" + key, express.static("node_modules/" + path));
+  app.use("/vendor/" + key, express.static(join(root, "node_modules", path)));
 app.get("/login.html", (req, res) => res.redirect("/"));
-app.use(express.static("frontend"));
+app.use(express.static(join(root, "frontend")));
 app.use((req, res) =>
   res
     .status(404)

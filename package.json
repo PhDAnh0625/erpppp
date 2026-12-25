@@ -5,6 +5,7 @@
   "main": "backend/src/server.js",
   "scripts": {
     "start": "node scripts/start-local.js",
+    "start:production": "node scripts/start-production.js",
     "test:ui": "node scripts/ui-flow.js",
     "db:seed:extension": "node scripts/extension-seed.js",
     "db:backup": "node scripts/backup.js",

@@ -1,6 +1,12 @@
 node_modules/
 .env
+.env.*
+!.env.example
 .local/
 *.log
 coverage/
 *.bak
+*.pem
+*.key
+*.p12
+*.pfx

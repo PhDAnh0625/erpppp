@@ -14,3 +14,12 @@
 !scripts/setup.js
 !scripts/extension-roles.js
 !scripts/railway-prepare.js
+!scripts/start-production.js
+**/.env
+**/.env.*
+**/.local
+**/*.bak
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx

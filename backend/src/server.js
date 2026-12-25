@@ -1,7 +1,7 @@
 const app = require("./app"),
   db = require("./repositories/db");
-const port = Number(process.env.PORT || 3000);
-const host = process.env.APP_HOST || "127.0.0.1";
+const { httpOptions } = require("./config");
+const { port, host } = httpOptions();
 async function expire() {
   await db.tx(async (c) => {
     const ids = await c.q(
@@ -34,7 +34,7 @@ expire()
     });
   })
   .catch((e) => {
-    console.error("MySQL", e.code);
+    console.error("MySQL", e.code || e.message);
     process.exitCode = 1;
     db.pool.end();
   });

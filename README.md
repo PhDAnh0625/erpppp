@@ -145,4 +145,4 @@ Các biến tùy chọn trong .env.example gồm UPLOAD_MB, ALERT_DAYS, EXPENSE_
 
 ## Triển khai Railway
 
-Xem [hướng dẫn đưa ERP lên Railway](docs/RAILWAY.md) để tạo MySQL, thiết lập biến dịch vụ và lấy đường dẫn HTTPS.
+Xem [hướng dẫn đưa ERP lên Railway](DEPLOY.md) để tạo MySQL, thiết lập biến dịch vụ và lấy đường dẫn HTTPS.

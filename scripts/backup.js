@@ -2,6 +2,7 @@ const { pool, database } = require("../backend/src/repositories/db"),
   fs = require("fs"),
   crypto = require("crypto"),
   mysql = require("mysql2/promise");
+const { databaseOptions } = require("../backend/src/config");
 const tables = [
   "roles",
   "role_permissions",
@@ -76,19 +77,7 @@ async function run(file) {
   const copy = JSON.parse(
     Buffer.concat([dec.update(buf.subarray(28)), dec.final()]).toString(),
   );
-  const pub =
-    env.DB_PUBLIC_KEY ||
-    (env.DB_PORT === "33316" ? ".local/data/public_key.pem" : null);
-  const c = await mysql.createConnection({
-    host: env.DB_HOST,
-    port: Number(env.DB_PORT),
-    user: env.DB_USER,
-    password: env.DB_PASSWORD,
-    database: "fresh_erp_test",
-    serverPublicKey: pub ? fs.readFileSync(pub, "utf8") : undefined,
-    decimalNumbers: true,
-    dateStrings: true,
-  });
+  const c = await mysql.createConnection(databaseOptions("fresh_erp_test"));
   try {
     for (const t of tables) {
       if (

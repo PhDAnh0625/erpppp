@@ -11,6 +11,6 @@ RUN npm ci --omit=dev
 COPY --chown=node:node backend/src ./backend/src
 COPY --chown=node:node database ./database
 COPY --chown=node:node frontend ./frontend
-COPY --chown=node:node scripts/backup.js scripts/setup.js scripts/extension-roles.js scripts/railway-prepare.js ./scripts/
+COPY --chown=node:node scripts/backup.js scripts/setup.js scripts/extension-roles.js scripts/railway-prepare.js scripts/start-production.js ./scripts/
 
-CMD ["node", "backend/src/server.js"]
+CMD ["node", "scripts/start-production.js"]

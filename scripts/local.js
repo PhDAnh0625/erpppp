@@ -24,7 +24,6 @@ if (!fs.existsSync(data)) {
     fs
       .readFileSync(".env.example", "utf8")
       .replace("3306", "33316")
-      .replace("localhost", "127.0.0.1")
       .replace("DB_PASSWORD=", "DB_PASSWORD=" + password)
       .replace(/SECRET=/g, () => "SECRET=" + random())
       .replace("BACKUP_KEY=", "BACKUP_KEY=" + random())

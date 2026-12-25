@@ -1,20 +1,23 @@
 const db = require("../backend/src/repositories/db"),
   fs = require("fs"),
   bcrypt = require("bcrypt");
+const { join } = require("node:path");
+const { root } = require("../backend/src/config");
 const { defs, rights } = require("../backend/src/definitions");
 const { save } = require("../backend/src/services/create"),
   { action } = require("../backend/src/services/workflow");
 const { today } = require("../backend/src/services/stock");
 const date = (n) =>
   new Date(Date.parse(today()) + 86400000 * n).toISOString().slice(0, 10);
-const read = (f) => fs.readFileSync("database/" + f, "utf8");
+const databasePath = join(root, "database");
+const read = (f) => fs.readFileSync(join(databasePath, f), "utf8");
 async function migrate() {
   for (let sql of read("schema.sql").split(";"))
     if (sql.trim()) await db.q(sql);
   await db.q(
     "CREATE TABLE IF NOT EXISTS migrations(name VARCHAR(120) PRIMARY KEY)",
   );
-  for (let name of fs.readdirSync("database/migrations").sort()) {
+  for (let name of fs.readdirSync(join(databasePath, "migrations")).sort()) {
     if (await db.one("SELECT name FROM migrations WHERE name=?", name))
       continue;
     if (name === "022.sql" && (await db.one("SELECT id FROM roles LIMIT 1")))
