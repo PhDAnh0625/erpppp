@@ -10,6 +10,7 @@
     "db:backup": "node scripts/backup.js",
     "db:local": "node scripts/local.js",
     "db:migrate": "node scripts/setup.js",
+    "db:deploy": "node scripts/railway-prepare.js",
     "db:seed": "node scripts/setup.js seed",
     "dev": "node backend/src/server.js",
     "test": "node --test --test-isolation=none backend/tests/*.test.js"

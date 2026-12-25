@@ -6,6 +6,7 @@ const express = require("express"),
 const { ok, install } = require("./middlewares/auth");
 const swagger = require("swagger-ui-express");
 app.disable("x-powered-by");
+if (process.env.RAILWAY_PROJECT_ID) app.set("trust proxy", 1);
 app.use(
   helmet({
     contentSecurityPolicy: {

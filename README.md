@@ -142,3 +142,7 @@ Nếu dùng MySQL riêng của dự án trên Windows, khởi động bằng npm
 Để kiểm thử, chạy npm.cmd test rồi npm.cmd run test:ui. Lệnh đầu làm mới dữ liệu của fresh_erp_test có dấu nhận diện. Lệnh sau cần Edge và ghi thêm dữ liệu thử trong cùng database test. Không chạy đồng thời hai lệnh. Tạo lại Swagger và Postman bằng node scripts/api-docs.js.
 
 Các biến tùy chọn trong .env.example gồm UPLOAD_MB, ALERT_DAYS, EXPENSE_LIMIT và SUPPLIER_CERTIFICATE. Mặc định tối đa 10 MB, cảnh báo trước 30, 15, 7 và 1 ngày. Hạn mức 0 tắt giới hạn chi chung. Chỉ điền SUPPLIER_CERTIFICATE khi có quy định bắt buộc chứng nhận cho nhận hàng. Các tài khoản mẫu bổ sung gồm hr, hr_manager, planner, foreman, worker, chief_accountant và doc_manager. Tài khoản worker cần gắn hồ sơ trước khi dùng chức năng cá nhân. Không dùng tài khoản mẫu trong sản xuất.
+
+## Triển khai Railway
+
+Xem [hướng dẫn đưa ERP lên Railway](docs/RAILWAY.md) để tạo MySQL, thiết lập biến dịch vụ và lấy đường dẫn HTTPS.

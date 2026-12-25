@@ -1,6 +1,7 @@
 const app = require("./app"),
   db = require("./repositories/db");
-const port = process.env.PORT || 3000;
+const port = Number(process.env.PORT || 3000);
+const host = process.env.APP_HOST || "127.0.0.1";
 async function expire() {
   await db.tx(async (c) => {
     const ids = await c.q(
@@ -18,14 +19,19 @@ async function expire() {
 }
 expire()
   .then(() => {
-    app.listen(Number(port), "127.0.0.1", () =>
-      console.log("Phần mềm quản lý doanh nghiệp http://localhost:" + port),
-    );
-    require("./services/scheduler").start();
-    setInterval(
-      () => expire().catch((e) => console.error(e.code)),
-      60000,
-    ).unref();
+    const server = app.listen(port, host, () => {
+      console.log("Phần mềm quản lý doanh nghiệp http://" + host + ":" + port);
+      require("./services/scheduler").start();
+      setInterval(
+        () => expire().catch((e) => console.error(e.code || e.message)),
+        60000,
+      ).unref();
+    });
+    server.on("error", (error) => {
+      console.error("HTTP", error.code || error.message);
+      process.exitCode = 1;
+      db.pool.end();
+    });
   })
   .catch((e) => {
     console.error("MySQL", e.code);

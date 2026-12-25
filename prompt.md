@@ -3654,3 +3654,7 @@ Ghi nguyên văn từng yêu cầu mới vào cuối `prompt.md` theo thứ tự
 > biểu đồ cột về hết dạng dọc thay vì ngang như này, điền thêm data từ các tháng trước hoặc năm trước để biểu đồ không bị đơn 1 cột
 
 Ảnh minh họa biểu đồ giá trị tồn theo kho đang dùng cột ngang và biểu đồ doanh thu chỉ có một cột. Chuyển toàn bộ biểu đồ cột sang dạng dọc, đồng thời bổ sung số liệu mẫu của các tháng trước.
+
+## 21. Chuẩn bị triển khai Railway
+
+> cập nhật để tôi dùng railway để public link web
