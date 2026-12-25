@@ -3643,3 +3643,14 @@ Hiển thị **Phạm Đức Anh - 2026** bằng cỡ chữ nhỏ, dễ đọc, 
 > từ giờ mỗi lần prompt sẽ lưu lại vào prompt.md, kể cả prompt này
 
 Ghi nguyên văn từng yêu cầu mới vào cuối `prompt.md` theo thứ tự, kể cả các yêu cầu bổ sung trong lúc đang làm việc.
+
+## 19. Bổ sung dữ liệu mẫu và biểu đồ Tổng quan
+
+> nhập thêm thông tin vào 1 số danh mục chưa có data, có thể nhập thêm vào các danh mục đã có data để hiển thị đa dạng thêm các thông tin và con số ở trang chủ, có thể cập nhật thêm trang chủ index có thêm vài dashboard, biểu đồ nữa
+
+
+## 20. Biểu đồ cột dọc và lịch sử theo tháng
+
+> biểu đồ cột về hết dạng dọc thay vì ngang như này, điền thêm data từ các tháng trước hoặc năm trước để biểu đồ không bị đơn 1 cột
+
+Ảnh minh họa biểu đồ giá trị tồn theo kho đang dùng cột ngang và biểu đồ doanh thu chỉ có một cột. Chuyển toàn bộ biểu đồ cột sang dạng dọc, đồng thời bổ sung số liệu mẫu của các tháng trước.

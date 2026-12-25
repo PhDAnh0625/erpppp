@@ -19,6 +19,10 @@ async function dashboard(user) {
           k,
         )
       ).n;
+  if (can("purchase-orders"))
+    charts["Tình trạng đơn mua"] = await db.q(
+      "SELECT status label,COUNT(*) value FROM documents WHERE kind='purchase-orders' GROUP BY status",
+    );
   if (can("inventory")) {
     Object.assign(
       metrics,
@@ -32,6 +36,9 @@ async function dashboard(user) {
     charts["Giá trị tồn theo nhóm · ₫"] = await db.q(
       "SELECT g.name label,SUM(v.qty*i.price) value FROM inventory v JOIN items i ON i.id=v.item_id JOIN catalog c ON c.id=v.product_id JOIN catalog g ON g.id=c.parent_id WHERE v.qty>0 GROUP BY g.name",
     );
+    charts["Giá trị tồn theo kho · ₫"] = await db.q(
+      "SELECT w.name label,SUM(v.qty*i.price) value FROM inventory v JOIN items i ON i.id=v.item_id JOIN catalog w ON w.id=v.warehouse_id WHERE v.qty>0 GROUP BY w.id,w.name ORDER BY value DESC LIMIT 8",
+    );
     if (charts["Giá trị tồn theo nhóm · ₫"].length)
       metrics["Tồn theo giá đã ghi ₫"] = charts[
         "Giá trị tồn theo nhóm · ₫"
@@ -42,8 +49,8 @@ async function dashboard(user) {
       "SELECT IF(status='APPROVED','Đạt','Không đạt') label,COUNT(*) value FROM documents WHERE kind='quality-inspections' AND status IN ('APPROVED','REJECTED') GROUP BY status",
     );
   if (can("manufacturing-orders")) {
-    charts["Sản lượng · kg"] = await db.q(
-      "SELECT DATE(updated_at) label,SUM(attrs->>'$.output_mass') value FROM documents WHERE kind='manufacturing-orders' AND status='COMPLETED' GROUP BY label ORDER BY label",
+    charts["Sản lượng theo tháng · kg"] = await db.q(
+      "SELECT DATE_FORMAT(COALESCE(l.made,DATE(d.updated_at)), '%Y-%m') label,SUM(d.attrs->>'$.output_mass') value FROM documents d LEFT JOIN lots l ON l.id=CAST(d.attrs->>'$.output' AS UNSIGNED) WHERE d.kind='manufacturing-orders' AND d.status='COMPLETED' AND COALESCE(l.made,DATE(d.updated_at)) BETWEEN DATE_FORMAT(CURDATE()-INTERVAL 11 MONTH,'%Y-%m-01') AND CURDATE() GROUP BY label ORDER BY label",
     );
     const loss = await db.one(
       "SELECT ROUND(100*SUM(attrs->>'$.loss')/SUM(attrs->>'$.input'),2) rate FROM documents WHERE kind='manufacturing-orders' AND status='COMPLETED'",
@@ -72,10 +79,22 @@ async function dashboard(user) {
         if (side === "AR") metrics["Doanh thu ₫"] = row.amount;
       }
     }
-    charts["Doanh thu · ₫"] = await db.q(
-      "SELECT DATE(created_at) label,SUM(amount) value FROM documents WHERE kind='invoices' AND status IN ('CONFIRMED','PARTIAL','PAID','CREDIT') AND attrs->>'$.side'='AR' GROUP BY label ORDER BY label",
+    charts["Doanh thu theo tháng · ₫"] = await db.q(
+      "SELECT DATE_FORMAT(created_at,'%Y-%m') label,SUM(amount) value FROM documents WHERE kind='invoices' AND status IN ('CONFIRMED','PARTIAL','PAID','CREDIT') AND attrs->>'$.side'='AR' AND created_at BETWEEN DATE_FORMAT(CURDATE()-INTERVAL 11 MONTH,'%Y-%m-01') AND NOW() GROUP BY label ORDER BY label",
     );
   }
+  if (can("production-plans"))
+    charts["Tình trạng kế hoạch sản xuất"] = await db.q(
+      "SELECT status label,COUNT(*) value FROM documents WHERE kind='production-plans' GROUP BY status",
+    );
+  if (can("hr-summary") && can("employees") && allows(user, "employees", "all"))
+    charts["Nhân sự theo phòng ban"] = await database.q(
+      "SELECT p.name label,COUNT(*) value FROM catalog e JOIN catalog p ON p.id=e.parent_id AND p.kind='departments' WHERE e.kind='employees' AND e.active=1 GROUP BY p.id,p.name ORDER BY value DESC,p.name LIMIT 10",
+    );
+  if (can("expenses"))
+    charts["Chi phí đã duyệt theo nhóm · ₫"] = await db.q(
+      "SELECT COALESCE(d.attrs->>'$.name','Chi phí khác') label,SUM(d.amount) value FROM documents d WHERE d.kind='expenses' AND d.status IN ('APPROVED','PAID') GROUP BY label ORDER BY value DESC LIMIT 8",
+    );
   const extra = await require("../extension").dashboard(database, user);
   Object.assign(metrics, extra.metrics);
   return { metrics, charts, alerts, notices: extra.notices };

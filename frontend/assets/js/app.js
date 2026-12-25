@@ -629,9 +629,65 @@ async function dashboard() {
         : "",
     )
     .filter(Boolean);
-  const plots = Object.entries(sets)
-    .filter(([, v]) => v.length)
-    .sort((a, b) => b[1].length - a[1].length);
+  const plotGroups = [
+    [
+      "Mua bán và kho",
+      [
+        "Tình trạng đơn mua",
+        "Tình trạng đơn bán",
+        "Bán chạy · ₫",
+        "Giá trị tồn theo kho · ₫",
+        "Giá trị tồn theo nhóm · ₫",
+      ],
+    ],
+    [
+      "Sản xuất và chất lượng",
+      [
+        "Tình trạng kế hoạch sản xuất",
+        "Sản lượng theo tháng · kg",
+        "Kết quả kiểm tra",
+      ],
+    ],
+    [
+      "Tài chính và nhân sự",
+      [
+        "Doanh thu theo tháng · ₫",
+        "Chi phí đã duyệt theo nhóm · ₫",
+        "Nhân sự theo phòng ban",
+      ],
+    ],
+  ];
+  const plots = Object.entries(sets).filter(([, rows]) => rows.length);
+  const assigned = new Set(plotGroups.flatMap(([, keys]) => keys));
+  const remaining = plots
+    .map(([key]) => key)
+    .filter((key) => !assigned.has(key));
+  if (remaining.length) plotGroups.push(["Báo cáo khác", remaining]);
+  const chartPanels = plotGroups
+    .map(([label, keys]) => {
+      const panels = keys.flatMap((key) => {
+        const index = plots.findIndex(([title]) => title === key);
+        if (index < 0) return [];
+        const title = esc(key);
+        return (
+          '<div class="box"><h3>' +
+          title +
+          '</h3><div class="plot"><canvas id="chart' +
+          index +
+          '" role="img" aria-label="' +
+          title +
+          '"></canvas></div></div>'
+        );
+      });
+      return panels.length
+        ? '<section><h3 class="dashboard-section-title">' +
+            label +
+            '</h3><div class="charts">' +
+            panels.join("") +
+            "</div></section>"
+        : "";
+    })
+    .join("");
   $("main").innerHTML =
     '<div class="heading"><div><h2>Tổng quan vận hành</h2><div class="muted">' +
     esc(
@@ -651,18 +707,9 @@ async function dashboard() {
     ) +
     '</div><div class="metrics">' +
     cards.slice(0, 4).join("") +
-    '</div><div class="charts">' +
-    plots
-      .map(
-        ([k], j) =>
-          '<div class="box"><h3>' +
-          k +
-          '</h3><div class="plot"><canvas id="chart' +
-          j +
-          '"></canvas></div></div>',
-      )
-      .join("") +
-    '</div><div class="metrics">' +
+    "</div>" +
+    chartPanels +
+    '<div class="metrics">' +
     cards.slice(4).join("") +
     "</div>" +
     (notices.length
@@ -682,7 +729,11 @@ async function dashboard() {
       new Chart($("#chart" + j), {
         type: ring ? "doughnut" : "bar",
         data: {
-          labels: rows.map((r) => fmt("label", r.label)),
+          labels: rows.map((r) =>
+            /^\d{4}-\d{2}$/.test(r.label)
+              ? r.label.slice(5) + "/" + r.label.slice(0, 4)
+              : fmt("label", r.label),
+          ),
           datasets: [
             {
               label: title,
@@ -697,12 +748,13 @@ async function dashboard() {
         },
         options: {
           locale: "vi-VN",
+          indexAxis: "x",
           maintainAspectRatio: false,
           plugins: { legend: { display: ring, position: "right" } },
           scales: ring
             ? {}
             : {
-                x: { grid: { display: false } },
+                x: { grid: { display: false }, ticks: { maxRotation: 35 } },
                 y: {
                   beginAtZero: true,
                   ticks: { maxTicksLimit: 5 },
