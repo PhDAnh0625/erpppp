@@ -171,6 +171,7 @@ const actions = {
   create: "Thêm mới",
   update: "Chỉnh sửa",
   delete: "Ngừng sử dụng",
+  purge: "Xóa",
   submit: "Gửi duyệt",
   approve: "Phê duyệt",
   reject: "Từ chối",
@@ -350,7 +351,7 @@ const kv = (o) =>
     )
     .join("") +
   "</div>";
-function table(rows, cols, click = false) {
+function table(rows, cols, click = false, rowActions = () => []) {
   if (!rows?.length) return '<div class="empty">Chưa có dữ liệu</div>';
   return (
     '<div class="scroll"><table><thead><tr>' +
@@ -364,7 +365,23 @@ function table(rows, cols, click = false) {
           (click ? 'data-id="' + r.id + '"' : "") +
           ">" +
           cols.map((k) => "<td>" + fmt(k, r[k]) + "</td>").join("") +
-          (click ? "<td>" + btn("detail", "Chi tiết") + "</td>" : "") +
+          (click
+            ? '<td class="row-actions">' +
+              btn("detail", "Chi tiết") +
+              rowActions(r)
+                .map((action) =>
+                  btn(
+                    "row-action",
+                    actions[action],
+                    ["delete", "purge", "terminate"].includes(action)
+                      ? "text-danger"
+                      : "",
+                    'data-name="' + action + '"',
+                  ),
+                )
+                .join("") +
+              "</td>"
+            : "") +
           "</tr>",
       )
       .join("") +
@@ -382,6 +399,28 @@ function toast(msg) {
   clearTimeout(timeout);
   timeout = setTimeout(() => ($("#toast").hidden = true), 4000);
 }
+const dialog = $("dialog");
+let startedOnBackdrop = false;
+function isBackdrop(event) {
+  if (event.target !== dialog) return false;
+  const { left, right, top, bottom } = dialog.getBoundingClientRect();
+  return (
+    event.clientX < left ||
+    event.clientX >= right ||
+    event.clientY < top ||
+    event.clientY >= bottom
+  );
+}
+dialog.addEventListener("pointerdown", (event) => {
+  startedOnBackdrop = isBackdrop(event);
+});
+dialog.addEventListener("click", (event) => {
+  if (startedOnBackdrop && isBackdrop(event)) {
+    event.stopPropagation();
+    dialog.close();
+  }
+  startedOnBackdrop = false;
+});
 function modal(title, html) {
   $("article").innerHTML =
     '<div class="heading"><h2>' +
@@ -913,16 +952,18 @@ async function list() {
       )
       .join("") +
     "</select>" +
-    ["from", "to"]
+    Object.entries({ from: "Từ ngày", to: "Đến ngày" })
       .map(
-        (k) =>
-          '<input class="form-control" type="date" title="' +
-          (k === "from" ? "Từ ngày" : "Đến ngày") +
-          '" name="' +
-          k +
+        ([key, label]) =>
+          '<label class="date-filter"><input class="form-control" type="date" name="' +
+          key +
           '" value="' +
-          esc(filters[k]) +
-          '">',
+          esc(filters[key]) +
+          '"' +
+          (filters[key] ? "" : " data-empty") +
+          "><span>" +
+          label +
+          "</span></label>",
       )
       .join("") +
     '<select class="form-select" name="sort"><option value="desc">Mới nhất</option><option value="asc" ' +
@@ -932,7 +973,18 @@ async function list() {
     "</form>" +
     tree +
     (["gantt", "shift-assignments"].includes(d.key) ? timeline(data) : "") +
-    table(data, columns(), d.type !== "analysis" || !!reportTarget(d.key)) +
+    table(
+      data,
+      columns(),
+      d.type !== "analysis" || !!reportTarget(d.key),
+      (row) => {
+        if (d.type === "analysis") return [];
+        const available = availableActions(d, row);
+        return ["update", "delete", "terminate", "reinstate", "purge"].filter(
+          (action) => available.includes(action),
+        );
+      },
+    ) +
     '<div class="pager">' +
     btn("prev", icon("chevron-left"), "", page === 1 ? "disabled" : "") +
     "Trang " +
@@ -953,8 +1005,12 @@ async function list() {
       !d.columns &&
       !["aging", "cashflow", "profit", "planning"].includes(d.key)
     )
-      $(".tools [name=from]").remove();
-    if (d.key === "comparison") $(".tools [name=to]").remove();
+      $(".tools [name=from]").closest(".date-filter").remove();
+    if (d.key === "comparison")
+      $(".tools [name=to]").closest(".date-filter").remove();
+  }
+  for (const input of $$(".date-filter input")) {
+    input.oninput = () => input.toggleAttribute("data-empty", !input.value);
   }
   $(".tools").onsubmit = (e) => {
     e.preventDefault();
@@ -975,51 +1031,60 @@ function reportTarget(k) {
   }[k];
   return meta.visible.some((d) => d.key === target) ? target : null;
 }
-let current;
-async function details(id) {
-  let r = (current = (await api(def.key + "/" + id)).data);
-  let choices = Object.entries(def.actions)
-    .filter(
-      ([, v]) => v.states === "*" || v.states.split(" ").includes(r.status),
-    )
+function availableActions(d, r) {
+  let choices = Object.entries(d.actions)
+    .filter(([action, v]) => {
+      const status =
+        action === "reinstate" && d.type === "catalog" && !r.active
+          ? "INACTIVE"
+          : r.status;
+      return v.states === "*" || v.states.split(" ").includes(status);
+    })
     .map(([a]) => a);
   if (
-    (["catalog", "users", "roles"].includes(def.type) ||
-      (def.editable && r.status === "DRAFT" && r.created_by === user.id)) &&
-    can("update")
+    (["catalog", "users", "roles"].includes(d.type) ||
+      (d.editable && r.status === "DRAFT" && r.created_by === user.id)) &&
+    user.permissions.includes(d.key + ".update")
   )
     choices.push("update");
-  if (
-    def.key === "employees" &&
-    !user.permissions.includes("employees.personal")
-  )
+  if (d.key === "employees" && !user.permissions.includes("employees.personal"))
     choices = choices.filter(
       (a) => !["update", "transferStaff", "reinstate"].includes(a),
     );
-  if (def.type === "catalog" && !r.active)
+  if (d.type === "catalog" && !r.active)
     choices = choices.filter((a) => a !== "update");
-  if (def.extension && r.created_by === user.id)
+  if (d.extension && r.created_by === user.id)
     choices = choices.filter(
       (a) =>
         !["approve", "reject", "acceptChange", "approveSettlement"].includes(
           a,
-        ) || def.key === "quality-inspections",
+        ) || d.key === "quality-inspections",
     );
-  if (def.key === "documents" && r.versions?.[0]?.created_by !== user.id)
+  if (d.key === "documents" && r.versions?.[0]?.created_by !== user.id)
     choices = choices.filter((a) => a !== "editInfo");
   if (
-    def.key !== "employees" &&
-    ["catalog", "users"].includes(def.type) &&
-    can("delete") &&
+    d.key !== "employees" &&
+    ["catalog", "users"].includes(d.type) &&
+    user.permissions.includes(d.key + ".delete") &&
     r.active
   )
     choices.push("delete");
+  if (d.key === "users" && r.id === user.id)
+    choices = choices.filter((a) => !["update", "delete", "purge"].includes(a));
+  if (choices.includes("purge"))
+    choices = [...choices.filter((a) => a !== "purge"), "purge"];
   if (
-    def.key === "purchase-orders" &&
+    d.key === "purchase-orders" &&
     user.limits?.[r.attrs.warehouse_id] != null &&
     r.amount > user.limits[r.attrs.warehouse_id]
   )
     choices = choices.filter((a) => a !== "approve");
+  return choices;
+}
+let current;
+async function details(id) {
+  let r = (current = (await api(def.key + "/" + id)).data);
+  const choices = availableActions(def, r);
   const warning =
     def.key === "suppliers" &&
     (!r.attrs.origin ||
@@ -1121,7 +1186,7 @@ async function details(id) {
           btn(
             "action",
             actions[a],
-            ["reject", "cancel", "delete"].includes(a)
+            ["reject", "cancel", "delete", "purge"].includes(a)
               ? "btn btn-outline-danger"
               : "btn btn-success",
             'data-name="' + a + '"',
@@ -1492,7 +1557,7 @@ async function field(raw, r, a) {
   }
   return "<label>" + esc(label) + (req ? " *" : "") + control + "</label>";
 }
-async function form(a) {
+async function form(a, { fromRow = false } = {}) {
   let create = a === "create",
     edit = a === "update",
     personal = a === "profile",
@@ -1520,13 +1585,16 @@ async function form(a) {
     )
   ).join("");
   let title = personal ? "Cài đặt tài khoản" : actions[a] + " · " + def.name;
+  const confirmation =
+    a === "purge"
+      ? "Xóa vĩnh viễn “" +
+        esc(current.username || current.name || current.code) +
+        "”? Thao tác này không thể hoàn tác."
+      : "Xác nhận thực hiện với bản ghi #" + current?.id + "?";
   modal(
     title,
     '<form id="entry"><div class="grid">' +
-      (html ||
-        '<p class="wide">Xác nhận thực hiện với chứng từ #' +
-          current.id +
-          "?</p>") +
+      (html || '<p class="wide">' + confirmation + "</p>") +
       '</div><div class="actions">' +
       btn("dismiss", "Đóng") +
       '<button class="btn btn-success">Xác nhận</button></div></form>',
@@ -1623,14 +1691,23 @@ async function form(a) {
       );
       $("dialog").close();
       cache = {};
-      toast("Đã lưu thành công");
+      toast(a === "purge" ? "Đã xóa mục đã chọn" : "Đã lưu thành công");
       if (personal) {
         if (data.password) return signedOut();
         await renew();
         await start();
-      } else await list();
+      } else {
+        if (a === "purge" && location.hash === "#" + def.key + "/" + current.id)
+          go(def.key);
+        else {
+          await list();
+          if (!fromRow && ["delete", "reinstate", "terminate"].includes(a))
+            await details(current.id);
+        }
+      }
     } catch (err) {
       toast(err.message);
+      if ($("dialog").open) $("dialog .error").textContent = err.message;
       for (let issue of err.errors || []) {
         const el = form.querySelector(
           '[name="' + CSS.escape(issue.path[0] || "") + '"]',
@@ -1730,6 +1807,18 @@ document.addEventListener("click", async (e) => {
   )
     document.body.classList.remove("compact");
   try {
+    if (row && b?.dataset.act === "row-action") {
+      const resource = def;
+      const record = (await api(resource.key + "/" + row.dataset.id)).data;
+      if (def !== resource) return;
+      const action = b.dataset.name;
+      if (!availableActions(resource, record).includes(action)) {
+        await list();
+        return toast("Thao tác này không còn khả dụng.");
+      }
+      current = record;
+      return await form(action, { fromRow: true });
+    }
     if (row && reportTarget(def?.key))
       return go(reportTarget(def.key) + "/" + row.dataset.id);
     if (row) return await details(+row.dataset.id);

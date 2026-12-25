@@ -1941,3 +1941,38 @@ test("UC98 · Quyền đọc tài liệu còn phụ thuộc phòng ban và đố
     );
   }
 });
+
+test("Vòng đời danh mục và bảo toàn dữ liệu liên kết", async () => {
+  const path =
+    "categories/" +
+    (await add("categories", {
+      code: "TC-LIFECYCLE",
+      name: "Nhóm thử vòng đời",
+      group: "Thử nghiệm",
+    }));
+  await call(path, {}, admin, randomUUID(), "delete");
+  assert.equal((await call(path)).status, "INACTIVE");
+  await call(path + "/reinstate", {});
+  assert.equal((await call(path)).status, "ACTIVE");
+  assert.equal((await send(path + "/purge", {}, staff)).status, 403);
+  const key = randomUUID();
+  assert.equal((await call(path + "/purge", {}, admin, key)).status, "DELETED");
+  assert.equal((await call(path + "/purge", {}, admin, key)).status, "DELETED");
+  assert.equal((await send(path)).status, 404);
+
+  const product = await db.one(
+    "SELECT parent_id FROM catalog WHERE kind='products' AND parent_id IS NOT NULL LIMIT 1",
+  );
+  assert.equal(
+    (await send("categories/" + product.parent_id + "/purge", {})).status,
+    409,
+  );
+  const employee = await db.one(
+    "SELECT attrs FROM catalog WHERE kind='employees' LIMIT 1",
+  );
+  assert.equal(
+    (await send("positions/" + employee.attrs.position_id + "/purge", {}))
+      .status,
+    409,
+  );
+});

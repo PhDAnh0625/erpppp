@@ -3,7 +3,10 @@ const defs = {};
 function define(key, m, name, type, fields = "", actions = {}) {
   defs[key] = { key, m, name, type, fields, actions };
 }
-define("users", "M01", "Tài khoản", "users", "username name role_id password");
+define("users", "M01", "Tài khoản", "users", "username name role_id password", {
+  reinstate: "INACTIVE",
+  purge: "*",
+});
 define(
   "roles",
   "M01",
@@ -213,6 +216,12 @@ const forms = {
 const extended = require("./extension/definitions");
 Object.assign(modules, { M10: "Quản lý nhân sự", M11: "Quản lý tài liệu" });
 Object.assign(defs, extended.resources);
+for (const resource of Object.values(defs)) {
+  if (resource.type === "catalog" && resource.key !== "employees") {
+    resource.actions.reinstate = "INACTIVE";
+    resource.actions.purge = "*";
+  }
+}
 defs.DM48.fields = "code name expense_class behavior attachment_required?";
 defs.DM31.fields += " hourly_capacity?";
 defs.boms.fields += " loss_percent?";
@@ -223,6 +232,7 @@ forms.pay += " fund_id?";
 forms.refund += " fund_id?";
 Object.assign(forms, extended.forms);
 const permission = (a) =>
+  (a === "purge" ? "delete" : null) ||
   extended.extra[a] ||
   {
     accept: "submit",

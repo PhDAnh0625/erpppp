@@ -4,6 +4,7 @@
   "description": "",
   "main": "backend/src/server.js",
   "scripts": {
+    "start": "node scripts/start-local.js",
     "test:ui": "node scripts/ui-flow.js",
     "db:seed:extension": "node scripts/extension-seed.js",
     "db:backup": "node scripts/backup.js",

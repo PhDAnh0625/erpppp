@@ -69,6 +69,10 @@ small,
   border-color: #dce2e9;
   border-radius: 8px;
 }
+.form-select {
+  padding-inline-end: 32px;
+  background-position: right 10px center;
+}
 .form-control:focus,
 .form-select:focus {
   border-color: #16a34a;
@@ -216,12 +220,27 @@ footer {
   border-top: 1px solid #ffffff20;
   padding: 12px 0;
 }
+#shell {
+  --header-height: 72px;
+}
+.app-credit {
+  display: block;
+  margin-inline-start: var(--nav);
+  padding: 0 32px 18px;
+  text-align: end;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.4;
+}
 header,
 main {
   margin-left: var(--nav);
 }
 header {
-  height: 72px;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  height: var(--header-height);
   display: flex;
   gap: 13px;
   align-items: center;
@@ -305,6 +324,7 @@ header i.bi {
   border: 1px solid white;
 }
 main {
+  min-block-size: calc(100dvh - var(--header-height));
   padding: 28px 32px 48px;
 }
 .heading,
@@ -395,6 +415,34 @@ main {
   width: auto;
   max-width: 100%;
 }
+.date-filter {
+  position: relative;
+  margin: 0;
+  color: var(--bs-body-color);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.date-filter input {
+  margin: 0;
+}
+.date-filter span {
+  position: absolute;
+  inset-inline-start: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.date-filter input[data-empty]:not(:focus) {
+  color: transparent;
+}
+.date-filter input[data-empty]:not(:focus)::-webkit-datetime-edit {
+  opacity: 0;
+}
+.date-filter input:not([data-empty]) + span,
+.date-filter input:focus + span {
+  clip-path: inset(50%);
+}
 .tools input[type="search"] {
   flex: 1;
   min-width: 160px;
@@ -431,6 +479,9 @@ td:first-child {
 }
 td button {
   color: #15803d;
+}
+.row-actions button + button {
+  margin-inline-start: 4px;
 }
 .pill {
   display: inline-block;
@@ -562,7 +613,7 @@ article h3 {
     box-shadow: 0 0 0 100vw #0006;
   }
   main {
-    padding: 18px;
+    padding: 18px 18px 48px;
   }
   header {
     padding: 0 10px;
@@ -605,10 +656,11 @@ article h3 {
   .metric strong {
     font-size: 17px;
   }
-  .tools input[type="date"] {
+  .tools .date-filter {
     width: 46%;
   }
-  .tools > * {
+  .tools > *,
+  .date-filter input {
     font-size: 12px;
   }
   h2 {
@@ -762,4 +814,14 @@ aside .brand img {
   .schedule {
     grid-template-columns: 1fr;
   }
+}
+
+aside a.brand {
+  color: white;
+  text-decoration: none;
+  border-radius: 10px;
+}
+aside a.brand:focus-visible {
+  outline: 2px solid #86efac;
+  outline-offset: 2px;
 }

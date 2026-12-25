@@ -44,7 +44,7 @@ function validate(upload) {
     return "image/jpeg";
   check(false, "Chỉ nhận tệp PDF, PNG hoặc JPEG có đúng định dạng", 400);
 }
-async function target(c, u, resource, id) {
+async function target(c, u, resource, id, lockCatalog = false) {
   const d = Object.hasOwn(defs, resource) && defs[resource];
   if (
     !d ||
@@ -57,7 +57,8 @@ async function target(c, u, resource, id) {
     resource === "inventory"
       ? await c.one("SELECT * FROM inventory WHERE id=?", id)
       : await c.one(
-          "SELECT * FROM ?? WHERE id=? AND kind=?",
+          "SELECT * FROM ?? WHERE id=? AND kind=?" +
+            (lockCatalog && d.type === "catalog" ? " FOR SHARE" : ""),
           d.type === "doc" ? "documents" : "catalog",
           id,
           resource,
@@ -165,7 +166,7 @@ async function process(ctx) {
     return;
   }
   if (k === "certificates") {
-    deny(await target(c, u, x.resource, x.target_id));
+    deny(await target(c, u, x.resource, x.target_id, true));
     if (a === "create" || a === "approve") {
       x.version_id = await approved(c, u, x.file_id);
       const v = await c.one(
@@ -233,7 +234,7 @@ async function process(ctx) {
         );
       }
       if (a === "create" && b.resource) {
-        deny(await target(c, u, b.resource, b.target_id));
+        deny(await target(c, u, b.resource, b.target_id, true));
         await c.add("file_links", {
           version_id,
           resource: b.resource,
@@ -259,7 +260,7 @@ async function process(ctx) {
     return;
   }
   if (a === "link") {
-    deny(await target(c, u, b.resource, b.target_id));
+    deny(await target(c, u, b.resource, b.target_id, true));
     await c.add("file_links", {
       version_id: v.id,
       resource: b.resource,

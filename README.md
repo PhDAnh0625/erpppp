@@ -1,5 +1,10 @@
 # Phần mềm quản lý doanh nghiệp
 
+## Khởi động nhanh trên Windows
+
+Với dữ liệu MySQL cục bộ đã có, nhấp đúp **Khoi-dong-ERP.cmd** trong thư mục dự án. Tệp sẽ kiểm tra MySQL cổng 33316, chạy ERP ở chế độ nền và mở http://localhost:3000/ khi API đã sẵn sàng. Sau khi khởi động lại máy, nhấp đúp tệp này để chạy lại. Có thể dùng lệnh `npm.cmd start` để chạy nền mà không mở trình duyệt. Nếu gặp lỗi, xem `.local/mysql-start.log` và `.local/erp-start.log`.
+
+
 Ứng dụng quản trị sản xuất thực phẩm bằng tiếng Việt. Máy chủ Express phục vụ giao diện HTML, Bootstrap 5, JavaScript và REST tại cùng địa chỉ. MySQL 8 lưu chứng từ và sổ kho. Bản hiện tại dành cho học tập và thử nghiệm. Xem [tiến độ và giới hạn](PROGRESS.md) trước khi nhập dữ liệu thực.
 
 ## Trên máy đã cấu hình

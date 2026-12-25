@@ -21,6 +21,11 @@ const { save } = require("../services/create"),
   { action, recallLines } = require("../services/workflow"),
   { trace } = require("../services/stock");
 const ext = require("../extension");
+const {
+  checkCatalogLinks,
+  restoreLegacyCatalog,
+  linkedMessage,
+} = require("../services/catalog-lifecycle");
 const fields = (k, a) =>
   k === "quality-inspections" && a === "submit"
     ? "measurements verdict evidence equipment_id?"
@@ -481,6 +486,12 @@ function install(api) {
       if (saved.result) return saved.result;
       if (id && d.type === "doc")
         await c.one("SELECT id FROM documents WHERE id=? FOR UPDATE", id);
+      if (id && (k === "users" || d.type === "catalog"))
+        await c.one(
+          "SELECT id FROM ?? WHERE id=? FOR UPDATE",
+          k === "users" ? "users" : "catalog",
+          id,
+        );
       await authorize(c, user, k, id, b);
       const before = id ? await detail(c, k, id, true, user) : null;
       if (user.warehouses.length && before?.attrs?.warehouse_id)
@@ -513,8 +524,36 @@ function install(api) {
         );
         b = parse(input, { ...merged, ...b });
       }
-      if (d.extension) result = await ext.write(c, user, k, id, a, b, before);
-      else if (custom) result = await action(c, user, k, id, a, b);
+      if (a === "purge") {
+        const table = k === "users" ? "users" : "catalog";
+        if (k === "users") {
+          check(user.id !== id, "Không thể xóa tài khoản đang đăng nhập");
+          await c.q("DELETE FROM sessions WHERE user_id=?", id);
+          await c.q("DELETE FROM requests WHERE user_id=?", id);
+        } else {
+          await checkCatalogLinks(c, before);
+          if (d.extension)
+            await ext.write(c, user, k, id, "delete", {}, before);
+        }
+        try {
+          await c.q("DELETE FROM ?? WHERE id=?", table, id);
+        } catch (error) {
+          if (error.code === "ER_ROW_IS_REFERENCED_2")
+            check(false, linkedMessage);
+          throw error;
+        }
+        result = id;
+      } else if (d.extension)
+        result = await ext.write(c, user, k, id, a, b, before);
+      else if (k === "users" && a === "reinstate") {
+        check(!before.active, "Tài khoản đang hoạt động");
+        await c.edit("users", id, { active: 1 });
+        result = id;
+      } else if (d.type === "catalog" && a === "reinstate") {
+        check(!before.active, "Mục này đang hoạt động");
+        await restoreLegacyCatalog(c, before);
+        result = id;
+      } else if (custom) result = await action(c, user, k, id, a, b);
       else if (a === "delete") {
         check(k !== "users" || user.id !== id, "Không thể tự khóa");
         await c.edit(k === "users" ? "users" : "catalog", id, { active: 0 });
@@ -522,7 +561,8 @@ function install(api) {
           await c.q("DELETE FROM sessions WHERE user_id=?", id);
         result = id;
       } else result = await save(c, user, k, b, id);
-      const after = await detail(c, k, id || result, false, user);
+      const after =
+        a === "purge" ? null : await detail(c, k, id || result, false, user);
       await c.add("audit_logs", {
         user_id: user.id,
         resource: k,
@@ -531,7 +571,11 @@ function install(api) {
         previous_data: JSON.stringify(before),
         new_data: JSON.stringify(after),
       });
-      const response = { id: id || result, result, status: after.status };
+      const response = {
+        id: id || result,
+        result,
+        status: after?.status ?? "DELETED",
+      };
       await c.q(
         "UPDATE requests SET result=? WHERE user_id=? AND request_key=?",
         JSON.stringify(response),
