@@ -15,6 +15,7 @@
 !scripts/extension-roles.js
 !scripts/railway-prepare.js
 !scripts/start-production.js
+!scripts/bulk-demo-seed.js
 **/.env
 **/.env.*
 **/.local

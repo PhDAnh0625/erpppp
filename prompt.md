@@ -3711,3 +3711,7 @@ Xác nhận đã hoàn tất bước đăng nhập Railway để tiếp tục tr
 > cập nhật giao diện đăng nhập giống như thế này, thay phần logo của bộ tài chính thành của mình, không thêm phần "(bỏ mof.gov.vn)", bỏ dòng fax, điện thoại: 0123456789, email: phamducanhkqvyvp@gmail.com, địa chỉ: 120 yên lãng, đống đa, hà nội, tài khoản admin là: tên đăng nhập: admin.erp, mật khẩu: [đã ẩn]
 
 Ảnh minh họa thẻ đăng nhập với logo, nút hiện mật khẩu và khối liên hệ. Dùng nhận diện ERP.
+
+## 27. Bổ sung dữ liệu mẫu nhiều phân hệ
+
+> nhập ngẫu nhiên dữ liệu vào các mục, càng nhiều càng tốt
