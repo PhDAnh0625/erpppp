@@ -590,6 +590,9 @@ dialog {
   padding: 0;
   color: inherit;
 }
+dialog:has(#logout-message) {
+  width: min(440px, 95vw);
+}
 dialog::backdrop {
   background: #0a251973;
 }

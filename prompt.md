@@ -3715,3 +3715,8 @@ Xác nhận đã hoàn tất bước đăng nhập Railway để tiếp tục tr
 ## 27. Bổ sung dữ liệu mẫu nhiều phân hệ
 
 > nhập ngẫu nhiên dữ liệu vào các mục, càng nhiều càng tốt
+
+
+## 28. Xác nhận đăng xuất
+
+> thêm 1 màn xác nhận đăng xuất

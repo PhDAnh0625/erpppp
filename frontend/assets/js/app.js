@@ -423,10 +423,10 @@ dialog.addEventListener("click", (event) => {
 });
 function modal(title, html) {
   $("article").innerHTML =
-    '<div class="heading"><h2>' +
+    '<div class="heading"><h2 id="dialog-title">' +
     esc(title) +
     "</h2>" +
-    btn("dismiss", icon("x-lg")) +
+    btn("dismiss", icon("x-lg"), "", 'aria-label="Đóng"') +
     "</div>" +
     html +
     '<div class="error" role="alert"></div>';
@@ -1920,8 +1920,23 @@ document.addEventListener("click", async (e) => {
         else toast("Cần ít nhất một dòng sản phẩm");
         break;
       case "logout":
-        await api("auth/logout", {});
-        signedOut();
+        modal(
+          "Xác nhận đăng xuất",
+          '<p id="logout-message">Bạn có muốn đăng xuất khỏi hệ thống?</p>' +
+            '<div class="actions">' +
+            btn("dismiss", "Hủy", "btn btn-light", "autofocus") +
+            btn("confirm-logout", "Đăng xuất", "btn btn-danger") +
+            "</div>",
+        );
+        break;
+      case "confirm-logout":
+        b.disabled = true;
+        try {
+          await api("auth/logout", {});
+          signedOut();
+        } finally {
+          b.disabled = false;
+        }
         break;
       case "alerts":
         modal(
