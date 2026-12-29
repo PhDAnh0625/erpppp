@@ -439,6 +439,7 @@ function signedOut() {
   $("#shell").hidden = true;
   $("#login").hidden = false;
   $("#sign").reset();
+  showLoginPassword(false);
 }
 async function api(
   path,
@@ -1978,6 +1979,18 @@ $("#find").oninput = (e) => {
         .join("") || "Không tìm thấy"
     : "";
 };
+function showLoginPassword(visible) {
+  $("#loginPassword").type = visible ? "text" : "password";
+  const toggle = $("#showLoginPassword");
+  toggle.setAttribute("aria-pressed", String(visible));
+  toggle.setAttribute("aria-label", visible ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+  toggle.firstElementChild.className = visible
+    ? "bi bi-eye-slash"
+    : "bi bi-eye";
+}
+$("#showLoginPassword").onclick = () => {
+  showLoginPassword($("#loginPassword").type === "password");
+};
 $("#sign").onsubmit = async (e) => {
   e.preventDefault();
   $("#loginError").textContent = "";
@@ -1989,6 +2002,7 @@ $("#sign").onsubmit = async (e) => {
     token = data.token;
     user = data.user;
     e.target.reset();
+    showLoginPassword(false);
     await start();
   } catch (e) {
     $("#loginError").textContent = e.message;

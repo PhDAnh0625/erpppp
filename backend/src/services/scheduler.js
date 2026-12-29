@@ -35,7 +35,11 @@ async function execute({
       return { skipped: true };
     const actor =
       userId ||
-      (await db.one("SELECT id FROM users WHERE username='admin'"))?.id;
+      (
+        await db.one(
+          "SELECT id FROM users WHERE active AND username IN ('admin','admin.erp') ORDER BY username='admin.erp' DESC LIMIT 1",
+        )
+      )?.id;
     if (!actor) throw Error("Thiếu tài khoản ghi nhật ký");
     const attrs = {
       automatic: !manual,

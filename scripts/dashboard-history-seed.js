@@ -11,7 +11,7 @@ async function seedHistory(c) {
     "Chỉ thêm lịch sử mẫu vào cơ sở dữ liệu demo fresh_erp.",
   );
   const admin = await c.one(
-    "SELECT id FROM users WHERE username='admin' AND active FOR UPDATE",
+    "SELECT id,username FROM users WHERE username IN ('admin','admin.erp') AND active ORDER BY username='admin.erp' DESC LIMIT 1 FOR UPDATE",
   );
   check(admin, "Thiếu tài khoản admin mẫu.");
   const seedMarker = await c.one(
@@ -71,7 +71,7 @@ async function seedHistory(c) {
   }
   const [user, buyer, approver, productionManager, qc, qa] = await Promise.all(
     [
-      "admin",
+      admin.username,
       "purchase",
       "purchase_manager",
       "production_manager",

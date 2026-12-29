@@ -172,7 +172,7 @@ for (let k of ["login", "refresh", "logout", "profile"])
     k === "login"
       ? "username password"
       : k === "profile"
-        ? "name current password?"
+        ? "name current password? username?"
         : "",
   );
 for (let d of Object.values(defs)) {

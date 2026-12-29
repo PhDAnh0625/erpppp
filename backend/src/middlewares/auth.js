@@ -158,6 +158,10 @@ function install(api) {
       .strictObject({
         name: z.string().trim().min(1).max(120),
         current: z.string(),
+        username: z
+          .string()
+          .regex(/^[a-zA-Z0-9_.-]{3,64}$/)
+          .optional(),
         password: z.string().min(10).max(70).optional(),
       })
       .parse(req.body);
@@ -171,18 +175,33 @@ function install(api) {
         "Mật khẩu hiện tại không đúng",
         403,
       );
+      const renamed = b.username && b.username !== u.username;
+      if (renamed)
+        check(
+          req.user.permissions.includes("users.update"),
+          "Không có quyền đổi tên đăng nhập",
+          403,
+        );
       await c.edit("users", u.id, {
         name: b.name,
+        ...(renamed ? { username: b.username } : {}),
         ...(b.password
           ? { password_hash: await bcrypt.hash(b.password, 11) }
           : {}),
       });
-      if (b.password) await c.q("DELETE FROM sessions WHERE user_id=?", u.id);
+      if (b.password || renamed)
+        await c.q("DELETE FROM sessions WHERE user_id=?", u.id);
       await c.add("audit_logs", {
         user_id: u.id,
         resource: "users",
         entity_id: u.id,
         action: "profile",
+        ...(renamed
+          ? {
+              previous_data: JSON.stringify({ username: u.username }),
+              new_data: JSON.stringify({ username: b.username }),
+            }
+          : {}),
       });
     });
     ok(res, {});

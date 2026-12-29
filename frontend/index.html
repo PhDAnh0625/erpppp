@@ -18,54 +18,79 @@
   </head>
   <body>
     <section id="login" hidden>
-      <div class="intro">
-        <div class="brand">
-          <img src="/icon.svg" alt="" /><span
-            >Phần mềm quản lý doanh nghiệp</span
-          >
+      <div class="login-card">
+        <div class="login-brand">
+          <img src="/icon.svg" alt="" width="60" height="60" />
+          <h1>Phần mềm quản lý doanh nghiệp</h1>
         </div>
-        <div>
-          <small>QUẢN TRỊ SẢN XUẤT THỰC PHẨM</small>
-          <h1>Từ nguyên liệu<br />đến bàn ăn.</h1>
-          <p>
-            Theo dõi từng lô hàng xuyên suốt quá trình sản xuất và giao nhận.
-          </p>
-        </div>
-        <div class="chain">
-          <i class="bi bi-box-seam"></i> Kho <span>→</span
-          ><i class="bi bi-gear"></i> Sản xuất <span>→</span
-          ><i class="bi bi-truck"></i> Giao nhận
+        <div class="login-content">
+          <form id="sign">
+            <h2>Đăng nhập hệ thống</h2>
+            <label for="loginUsername">Tên người dùng</label>
+            <div class="login-field">
+              <i class="bi bi-person" aria-hidden="true"></i>
+              <input
+                class="form-control"
+                id="loginUsername"
+                name="username"
+                placeholder="Nhập tên đăng nhập"
+                autocomplete="username"
+                required
+                autofocus
+              />
+            </div>
+            <label for="loginPassword">Mật khẩu</label>
+            <div class="login-field login-password">
+              <i class="bi bi-lock" aria-hidden="true"></i>
+              <input
+                class="form-control"
+                id="loginPassword"
+                name="password"
+                type="password"
+                placeholder="Nhập mật khẩu"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                id="showLoginPassword"
+                type="button"
+                aria-label="Hiện mật khẩu"
+                aria-controls="loginPassword"
+                aria-pressed="false"
+              >
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+            <p id="loginError" role="alert"></p>
+            <button type="submit" class="btn btn-success login-submit">
+              Đăng nhập
+              <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+            </button>
+          </form>
+          <section class="login-contact" aria-labelledby="contactTitle">
+            <h3 id="contactTitle">Thông tin liên hệ</h3>
+            <ul>
+              <li>
+                <i class="bi bi-telephone" aria-hidden="true"></i
+                ><span>Điện thoại <a href="tel:0123456789">0123456789</a></span>
+              </li>
+              <li>
+                <i class="bi bi-envelope" aria-hidden="true"></i
+                ><span
+                  >Email
+                  <a href="mailto:phamducanhkqvyvp@gmail.com"
+                    >phamducanhkqvyvp@gmail.com</a
+                  ></span
+                >
+              </li>
+              <li>
+                <i class="bi bi-geo-alt" aria-hidden="true"></i
+                ><span>Địa chỉ 120 Yên Lãng, Đống Đa, Hà Nội</span>
+              </li>
+            </ul>
+          </section>
         </div>
       </div>
-      <form id="sign">
-        <div class="logo">
-          <img src="/icon.svg" alt="" /><span
-            >Phần mềm quản lý doanh nghiệp</span
-          >
-        </div>
-        <h2>Đăng nhập</h2>
-        <p class="muted">Sử dụng tài khoản do doanh nghiệp cấp.</p>
-        <label
-          >Tên đăng nhập<input
-            class="form-control"
-            name="username"
-            autocomplete="username"
-            required
-            autofocus
-        /></label>
-        <label
-          >Mật khẩu<input
-            class="form-control"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            required
-        /></label>
-        <button class="btn btn-success w-100 mt-3">
-          Đăng nhập <i class="bi bi-arrow-right ms-2"></i>
-        </button>
-        <p id="loginError" role="alert"></p>
-      </form>
     </section>
     <div id="shell" hidden>
       <aside>

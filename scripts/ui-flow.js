@@ -21,7 +21,7 @@ async function main() {
       await p.goto(base);
       await p.fill("[name=username]", username);
       await p.fill("[name=password]", process.env.DEMO_PASSWORD);
-      await p.click("#sign button");
+      await p.click("#sign button[type=submit]");
       await p.waitForSelector(".metric");
       return p;
     }

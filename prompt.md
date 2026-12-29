@@ -3686,3 +3686,28 @@ hiện có. Không reset database cục bộ.
 
 Trực tiếp chỉnh sửa mã nguồn và kiểm thử.
 ```
+
+
+## 23. Thực hiện triển khai ERP lên Internet
+
+```text
+Đọc toàn bộ file DEPLOY.md và thực hiện đầy đủ
+các yêu cầu triển khai hệ thống ERP lên Internet.
+```
+
+
+## 24. Xác nhận xác thực Railway
+
+> đã xong
+
+Xác nhận đã hoàn tất bước đăng nhập Railway để tiếp tục triển khai theo mục 23.
+
+## 25. Xác nhận triển khai ERP và lấy link web công khai
+
+> deploy lên railway để public link web
+
+## 26. Cập nhật trang đăng nhập và tài khoản quản trị
+
+> cập nhật giao diện đăng nhập giống như thế này, thay phần logo của bộ tài chính thành của mình, không thêm phần "(bỏ mof.gov.vn)", bỏ dòng fax, điện thoại: 0123456789, email: phamducanhkqvyvp@gmail.com, địa chỉ: 120 yên lãng, đống đa, hà nội, tài khoản admin là: tên đăng nhập: admin.erp, mật khẩu: [đã ẩn]
+
+Ảnh minh họa thẻ đăng nhập với logo, nút hiện mật khẩu và khối liên hệ. Dùng nhận diện ERP.

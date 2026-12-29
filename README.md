@@ -10,7 +10,7 @@ Với dữ liệu MySQL cục bộ đã có, nhấp đúp **Khoi-dong-ERP.cmd** 
 ## Trên máy đã cấu hình
 
 1. Mở [Phần mềm quản lý doanh nghiệp](http://localhost:3000). Nếu trình duyệt ưu tiên IPv6, dùng [127.0.0.1](http://127.0.0.1:3000).
-2. Tên đăng nhập là **admin**. Trong VS Code, mở tệp **.env** ở gốc dự án. Chỉ sao chép phần sau dấu bằng của dòng **DEMO_PASSWORD** vào ô mật khẩu. Đừng dùng mật khẩu MySQL và đừng chia sẻ tệp này.
+2. Đăng nhập bằng tài khoản quản trị đã cấu hình. Dữ liệu mẫu mới dùng tài khoản `admin` và biến `DEMO_PASSWORD` trong `.env`. Nếu đã đổi thành `admin.erp`, dùng tên và mật khẩu mới.
 3. Khi khởi động lại máy, mở thư mục dự án trong VS Code và mở Terminal → New Terminal. Chạy lần lượt ở **hai terminal riêng**. Giữ cả hai chạy trong lúc dùng ứng dụng.
 
 ```powershell
@@ -93,7 +93,7 @@ Tất cả tài khoản do seed tạo trong development dùng mật khẩu demo 
 
 - [Health](http://localhost:3000/api/v1/health) kiểm tra kết nối thật. [Swagger](http://localhost:3000/api-docs/) cung cấp tài liệu API.
 - `npm test` chạy Node Test Runner và Supertest, dùng riêng **fresh_erp_test**. Bộ test xóa và tạo lại dữ liệu thử của chính nó ở mỗi lần chạy. Không lưu dữ liệu cần giữ trong database này. Test dừng nếu database có bảng mà thiếu dấu nhận diện. Không chạy đồng thời hai bộ test.
-- `node scripts/browser.js` cần Edge, ứng dụng đang mở, tài khoản admin còn dùng mật khẩu demo và thư mục .local. Chụp màn hình desktop và mobile vào .local.
+- `node scripts/browser.js` cần Edge, ứng dụng đang mở, thư mục .local và tài khoản quản trị. Nếu đã đổi tài khoản mẫu, đặt `ERP_SMOKE_USERNAME` và `ERP_SMOKE_PASSWORD` trong phiên terminal. Chụp màn hình desktop và mobile vào .local.
 - `npm run db:backup` ghi bản sao logic có mã hóa vào .local/backups và kiểm tra phục hồi bằng bảng tạm trong fresh_erp_test. Chạy `npm run db:backup -- .local/backups/TEN_TEP.bak` để thử lại bản cũ. Sao lưu riêng BACKUP_KEY ở nơi an toàn. Bản sao không gồm phiên đăng nhập, chương trình và cấu hình. Lịch tự động chạy trong dịch vụ web. Xem hướng dẫn bên dưới. Bảng tạm dùng để thử phục hồi sẽ biến mất khi ngắt kết nối.
 - Nếu lỗi EADDRINUSE, kiểm tra tiến trình đang dùng cổng và tránh mở hai bản. Nếu thiếu bảng, chạy db:migrate trên đúng database. Nếu bị chặn giữ hàng, kiểm tra ngày giao, hạn dùng, trạng thái QC, kho và lượng đã giữ. API trả 409 khi vi phạm ràng buộc hoặc chuyển trạng thái sai.
 

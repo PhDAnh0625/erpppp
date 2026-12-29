@@ -30,7 +30,7 @@ async function bootstrapAdmin(c, password) {
     permissions,
   );
   await c.add("users", {
-    username: "admin",
+    username: "admin.erp",
     name: "Quản trị hệ thống",
     role_id: role.id,
     password_hash: await bcrypt.hash(password, 12),

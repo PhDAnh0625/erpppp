@@ -38,11 +38,11 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 | Healthcheck Path | `/api/v1/health` |
 | PORT | Dùng biến do Railway cấp |
 
-Pre-deploy tạo bảng, áp dụng migrations và tạo tài khoản `admin` khi database chưa có tài khoản. Các lần triển khai tiếp theo giữ mật khẩu và dữ liệu hiện có. Khi đã xác nhận đăng nhập thành công, có thể xóa biến `ERP_ADMIN_PASSWORD` khỏi service. [Pre-deploy](https://docs.railway.com/deployments/pre-deploy-command) · [Healthcheck](https://docs.railway.com/deployments/healthchecks)
+Pre-deploy tạo bảng, áp dụng migrations và tạo tài khoản `admin.erp` khi database chưa có tài khoản. Các lần triển khai tiếp theo giữ mật khẩu và dữ liệu hiện có. Khi đã xác nhận đăng nhập thành công, có thể xóa biến `ERP_ADMIN_PASSWORD` khỏi service. [Pre-deploy](https://docs.railway.com/deployments/pre-deploy-command) · [Healthcheck](https://docs.railway.com/deployments/healthchecks)
 
 ## 3. Lấy đường dẫn HTTPS
 
-Sau khi deploy thành công, mở **Settings → Networking → Public Networking → Generate Domain** trên service web. Dùng địa chỉ HTTPS đó để mở trang đăng nhập. Kiểm tra thêm `/api/v1/health`, rồi đăng nhập với tên `admin` và mật khẩu khởi tạo ở bước 2. [Tạo domain công khai trên Railway](https://docs.railway.com/networking/public-networking)
+Sau khi deploy thành công, mở **Settings → Networking → Public Networking → Generate Domain** trên service web. Dùng địa chỉ HTTPS đó để mở trang đăng nhập. Kiểm tra thêm `/api/v1/health`, rồi đăng nhập với tên `admin.erp` và mật khẩu khởi tạo ở bước 2. [Tạo domain công khai trên Railway](https://docs.railway.com/networking/public-networking)
 
 Database mới trên Railway bắt đầu với tài khoản quản trị, còn dữ liệu localhost và các tài khoản demo nằm trên máy hiện tại. Nếu cần chuyển dữ liệu lên, dùng quy trình sao lưu và nhập MySQL riêng. `BACKUP_ENABLED=false` tắt lịch sao lưu cục bộ của ERP trong container. Bật sao lưu cho volume MySQL theo nhu cầu. Lệnh `npm.cmd start` và tệp `Khoi-dong-ERP.cmd` vẫn dùng để chạy trên Windows. [Sao lưu volume Railway](https://docs.railway.com/volumes/backups)
 
@@ -55,7 +55,7 @@ Database mới trên Railway bắt đầu với tài khoản quản trị, còn 
 | MySQL báo `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` | Kiểm tra `DB_HOST` dùng `RAILWAY_PRIVATE_DOMAIN` của MySQL và có đuôi `.railway.internal`. Khi chạy MySQL riêng ngoài Railway, có thể cấu hình `DB_PUBLIC_KEY` trỏ tới khóa công khai của server. |
 | MySQL từ chối kết nối | Kiểm tra MySQL đã chạy trong cùng project và environment, tên service khớp các tham chiếu và không dùng cổng MySQL trên máy cá nhân |
 | Domain trả 502 | Xem log service web và kiểm tra thời gian healthcheck. ERP dùng PORT do Railway gán và lắng nghe trên 0.0.0.0 |
-| Trang mở được nhưng đăng nhập báo sai | Database mới dùng tài khoản admin và ERP_ADMIN_PASSWORD đã đặt ở lần khởi tạo đầu. Khi đã có người dùng, thay biến này không đổi mật khẩu |
+| Trang mở được nhưng đăng nhập báo sai | Database mới dùng tài khoản admin.erp và ERP_ADMIN_PASSWORD đã đặt ở lần khởi tạo đầu. Khi đã có người dùng, thay biến này không đổi mật khẩu |
 
 Tài khoản ứng dụng, dữ liệu chứng từ và phiên bản tài liệu nằm trong MySQL. Giữ volume của MySQL khi triển khai phiên bản web mới. Frontend dùng URL cùng nguồn như `/api/v1/dashboard` và `/assets/css/app.css`, nên không cần biến URL public. Kiểm tra cả `/`, `/api/v1/health` và `/api-docs/` trên domain HTTPS đã tạo.
 

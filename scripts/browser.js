@@ -12,9 +12,12 @@ const { chromium } = require("playwright-core");
     await p.goto("http://127.0.0.1:3000/");
     await p.waitForSelector("#sign");
     await p.screenshot({ path: ".local/login.png" });
-    await p.fill("[name=username]", "admin");
-    await p.fill("[name=password]", process.env.DEMO_PASSWORD);
-    await p.click("#sign button");
+    await p.fill("[name=username]", process.env.ERP_SMOKE_USERNAME || "admin");
+    await p.fill(
+      "[name=password]",
+      process.env.ERP_SMOKE_PASSWORD || process.env.DEMO_PASSWORD,
+    );
+    await p.click("#sign button[type=submit]");
     await p.waitForSelector(".metric");
     await p.waitForTimeout(800);
     console.log(

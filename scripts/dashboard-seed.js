@@ -13,7 +13,7 @@ async function seedDashboard(c) {
     "Chỉ thêm vào cơ sở dữ liệu demo fresh_erp.",
   );
   const admin = await c.one(
-    "SELECT id FROM users WHERE username='admin' AND active FOR UPDATE",
+    "SELECT id,username FROM users WHERE username IN ('admin','admin.erp') AND active ORDER BY username='admin.erp' DESC LIMIT 1 FOR UPDATE",
   );
   check(admin, "Cần tài khoản quản trị mẫu.");
   const get = async (kind, code) => {
@@ -56,7 +56,7 @@ async function seedDashboard(c) {
     await Promise.all(
       ["director", "purchase", "purchase_manager", "qc", "qa"].map(actor),
     );
-  const user = await actor("admin");
+  const user = await actor(admin.username);
   const make = (key, body, author = user) => {
     const values = parse(defs[key].fields, body);
     return defs[key].extension

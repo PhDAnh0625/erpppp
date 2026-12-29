@@ -18,7 +18,7 @@ async function seed(c) {
     return "Dữ liệu mở rộng đã có, bỏ qua";
   await require("./extension-roles")(c, true);
   const admin = await c.one(
-      "SELECT id FROM users WHERE username='admin' FOR UPDATE",
+      "SELECT id,username FROM users WHERE username IN ('admin','admin.erp') ORDER BY username='admin.erp' DESC LIMIT 1 FOR UPDATE",
     ),
     director = await c.one("SELECT id FROM users WHERE username='director'");
   if (!admin || !director) throw Error("Cần dữ liệu mẫu nền");
