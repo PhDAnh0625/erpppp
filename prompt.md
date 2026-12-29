@@ -3720,3 +3720,7 @@ Xác nhận đã hoàn tất bước đăng nhập Railway để tiếp tục tr
 ## 28. Xác nhận đăng xuất
 
 > thêm 1 màn xác nhận đăng xuất
+
+## 29. Bổ sung dữ liệu vào tất cả danh mục
+
+> nhập dữ liệu vào tất cả danh mục, nhất là những danh mục chưa có dữ liệu

@@ -13,6 +13,7 @@
     "db:migrate": "node scripts/setup.js",
     "db:deploy": "node scripts/railway-prepare.js",
     "db:seed:bulk": "node scripts/bulk-demo-seed.js",
+    "db:seed:coverage": "node scripts/catalog-coverage-seed.js",
     "db:seed": "node scripts/setup.js seed",
     "dev": "node backend/src/server.js",
     "test": "node --test --test-isolation=none backend/tests/*.test.js"
