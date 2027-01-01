@@ -3724,3 +3724,11 @@ Xác nhận đã hoàn tất bước đăng nhập Railway để tiếp tục tr
 ## 29. Bổ sung dữ liệu vào tất cả danh mục
 
 > nhập dữ liệu vào tất cả danh mục, nhất là những danh mục chưa có dữ liệu
+
+## 30. Áp dụng skill Unslop khi làm UI
+
+> sử dụng skill unslop khi làm UI
+
+## 31. Chỉnh sửa giao diện Tổng quan
+
+> sửa lại giao diện trang tổng quan

@@ -1,5 +1,6 @@
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
+let routeRevision = 0;
 let token,
   user,
   meta,
@@ -542,6 +543,8 @@ async function start() {
 }
 async function route() {
   if (!token) return;
+  const revision = ++routeRevision;
+  const isCurrent = () => revision === routeRevision && Boolean(token);
   $("dialog").close();
   document.body.classList.remove("compact");
   cache = {};
@@ -567,9 +570,17 @@ async function route() {
           attachmentTarget = null;
         }
       }
-    } else await dashboard();
+    } else await dashboard(isCurrent);
   } catch (e) {
-    $("main").textContent = e.message;
+    if (!isCurrent()) return;
+    if (def) $("main").textContent = e.message;
+    else
+      $("main").innerHTML =
+        '<div class="dashboard"><div class="heading dashboard-heading"><h2>Tổng quan vận hành</h2>' +
+        dashboardReload() +
+        '</div><p role="alert">' +
+        esc(e.message) +
+        "</p></div>";
   }
 }
 function go(k) {
@@ -579,118 +590,199 @@ function go(k) {
   else location.hash = k;
 }
 window.addEventListener("hashchange", route);
-async function dashboard() {
+const dashboardGroups = [
+  {
+    title: "Mua bán và kho",
+    metrics: ["Tồn theo giá đã ghi ₫"],
+    charts: [
+      "Tình trạng đơn mua",
+      "Tình trạng đơn bán",
+      "Bán chạy · ₫",
+      "Giá trị tồn theo kho · ₫",
+      "Giá trị tồn theo nhóm · ₫",
+    ],
+  },
+  {
+    title: "Sản xuất và chất lượng",
+    metrics: [
+      "Kế hoạch hôm nay",
+      "Lệnh trễ hạn",
+      "Dòng vật tư thiếu",
+      "Sản lượng kế hoạch",
+      "Sản lượng thực tế",
+      "Hoàn thành %",
+      "Công suất hôm nay (kg)",
+      "Hao hụt %",
+      "Cần hiệu chuẩn",
+    ],
+    charts: [
+      "Tình trạng kế hoạch sản xuất",
+      "Sản lượng theo tháng · kg",
+      "Kết quả kiểm tra",
+    ],
+  },
+  {
+    title: "Tài chính và nhân sự",
+    metrics: [
+      "Phải thu ₫",
+      "Phải trả ₫",
+      "Số dư quỹ ₫",
+      "Chi phí đã duyệt ₫",
+      "Nhân công ₫",
+      "Nhân viên",
+      "Đang làm việc",
+      "Giờ công hôm nay",
+      "Đi muộn",
+      "Nghỉ phép",
+      "Ca thiếu người",
+    ],
+    charts: [
+      "Doanh thu theo tháng · ₫",
+      "Chi phí đã duyệt theo nhóm · ₫",
+      "Nhân sự theo phòng ban",
+    ],
+  },
+];
+const dashboardLead = ["Doanh thu ₫", "Đơn mua", "Đơn bán", "Lệnh sản xuất"];
+const dashboardRisk = [
+  "Đã hết hạn",
+  "Sắp hết hạn",
+  "Chờ kiểm tra",
+  "Lô bị khóa",
+];
+const dashboardReload = () =>
+  btn(
+    "reload",
+    icon("arrow-clockwise") + " Làm mới",
+    "btn btn-light border",
+    'aria-label="Làm mới"',
+  );
+const dashboardLabel = (value) =>
+  /^\d{4}-\d{2}$/.test(value)
+    ? value.slice(5) + "/" + value.slice(0, 4)
+    : fmt("label", value);
+const axisNumber = new Intl.NumberFormat("vi-VN", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+async function dashboard(isCurrent) {
   const {
     metrics,
     charts: sets,
     alerts,
     notices = [],
   } = (await api("dashboard")).data;
-  if (def) return;
+  if (!isCurrent()) return;
   $("#bell").classList.toggle("dot", alerts.length + notices.length > 0);
-  const order = [
-    "Doanh thu ₫",
-    "Đơn mua",
-    "Đơn bán",
-    "Lệnh sản xuất",
-    "Tồn theo giá đã ghi ₫",
-    "Sắp hết hạn",
-    "Chờ kiểm tra",
-    "Lô bị khóa",
-    "Đã hết hạn",
-    "Hao hụt %",
-    "Phải thu ₫",
-    "Phải trả ₫",
-  ];
-  const icons = [
-    "cash-stack",
-    "cart3",
-    "bag-check",
-    "gear",
-    "boxes",
-    "clock",
-    "clipboard-check",
-    "lock",
-    "exclamation-circle",
-    "percent",
-    "arrow-down-left",
-    "arrow-up-right",
-  ];
-  order.push(...Object.keys(metrics).filter((k) => !order.includes(k)));
-  let cards = order
-    .map((k, j) =>
-      metrics[k] != null
-        ? '<div class="box metric"><span>' +
-          icon(icons[j] || "bar-chart") +
-          k.replace(" ₫", "") +
-          "</span><strong>" +
-          number(metrics[k]) +
-          (k.includes("₫") ? " ₫" : "") +
-          "</strong></div>"
-        : "",
-    )
-    .filter(Boolean);
-  const plotGroups = [
-    [
-      "Mua bán và kho",
-      [
-        "Tình trạng đơn mua",
-        "Tình trạng đơn bán",
-        "Bán chạy · ₫",
-        "Giá trị tồn theo kho · ₫",
-        "Giá trị tồn theo nhóm · ₫",
-      ],
-    ],
-    [
-      "Sản xuất và chất lượng",
-      [
-        "Tình trạng kế hoạch sản xuất",
-        "Sản lượng theo tháng · kg",
-        "Kết quả kiểm tra",
-      ],
-    ],
-    [
-      "Tài chính và nhân sự",
-      [
-        "Doanh thu theo tháng · ₫",
-        "Chi phí đã duyệt theo nhóm · ₫",
-        "Nhân sự theo phòng ban",
-      ],
-    ],
-  ];
+  const revenue = "Doanh thu theo tháng · ₫";
   const plots = Object.entries(sets).filter(([, rows]) => rows.length);
-  const assigned = new Set(plotGroups.flatMap(([, keys]) => keys));
-  const remaining = plots
-    .map(([key]) => key)
-    .filter((key) => !assigned.has(key));
-  if (remaining.length) plotGroups.push(["Báo cáo khác", remaining]);
-  const chartPanels = plotGroups
-    .map(([label, keys]) => {
-      const panels = keys.flatMap((key) => {
-        const index = plots.findIndex(([title]) => title === key);
-        if (index < 0) return [];
-        const title = esc(key);
+  const primary = plots.some(([key]) => key === revenue)
+    ? revenue
+    : plots[0]?.[0];
+
+  const displayLabels = {
+    "Doanh thu ₫": "Doanh thu lũy kế",
+    "Sắp hết hạn": "Sắp hết hạn (7 ngày)",
+  };
+  function metricList(keys, className = "") {
+    const cells = keys
+      .filter((key) => metrics[key] != null)
+      .map((key) => {
+        const unit = key.match(/ (₫|%)$/)?.[0] || "";
         return (
-          '<div class="box"><h3>' +
-          title +
-          '</h3><div class="plot"><canvas id="chart' +
-          index +
-          '" role="img" aria-label="' +
-          title +
-          '"></canvas></div></div>'
+          '<div class="metric"><dt>' +
+          esc(displayLabels[key] || key.slice(0, key.length - unit.length)) +
+          "</dt><dd>" +
+          number(metrics[key]) +
+          (unit ? "<span>" + unit + "</span>" : "") +
+          "</dd></div>"
         );
       });
-      return panels.length
-        ? '<section><h3 class="dashboard-section-title">' +
-            label +
-            '</h3><div class="charts">' +
-            panels.join("") +
-            "</div></section>"
+    return cells.length
+      ? '<dl class="dashboard-metrics ' +
+          className +
+          '">' +
+          cells.join("") +
+          "</dl>"
+      : "";
+  }
+  function chartPanel(key, featured = false) {
+    const index = plots.findIndex(([title]) => title === key);
+    if (index < 0) return "";
+    const title = esc(key);
+    const description = plots[index][1]
+      .map(({ label, value }) => dashboardLabel(label) + " " + number(value))
+      .join(", ");
+    return (
+      '<section class="dashboard-chart' +
+      (featured ? " dashboard-primary" : "") +
+      '"><h3>' +
+      title +
+      '</h3><div class="plot"><canvas id="chart' +
+      index +
+      '" role="img" aria-label="' +
+      title +
+      '" aria-description="' +
+      esc(description) +
+      '"></canvas></div></section>'
+    );
+  }
+  const includedMetrics = new Set([
+    ...dashboardLead,
+    ...dashboardRisk,
+    ...dashboardGroups.flatMap((g) => g.metrics),
+  ]);
+  const includedCharts = new Set(dashboardGroups.flatMap((g) => g.charts));
+  const groups = [
+    ...dashboardGroups,
+    {
+      title: "Báo cáo khác",
+      metrics: Object.keys(metrics).filter((key) => !includedMetrics.has(key)),
+      charts: plots
+        .map(([key]) => key)
+        .filter((key) => !includedCharts.has(key)),
+    },
+  ];
+  const sections = groups
+    .map(({ title, metrics: keys, charts: chartKeys }) => {
+      const totals = metricList(keys);
+      const panels = chartKeys
+        .filter((key) => key !== primary)
+        .map((key) => chartPanel(key))
+        .join("");
+      return totals || panels
+        ? '<section class="dashboard-section"><h3 class="dashboard-section-title">' +
+            title +
+            "</h3>" +
+            totals +
+            (panels
+              ? '<div class="dashboard-plots">' + panels + "</div>"
+              : "") +
+            "</section>"
         : "";
     })
     .join("");
+  const risks = metricList(dashboardRisk);
+  const attention =
+    risks || alerts.length || notices.length
+      ? '<section class="dashboard-attention"><h3>' +
+        icon("bell") +
+        " Cần chú ý</h3>" +
+        risks +
+        (alerts.length || notices.length
+          ? btn(
+              "alerts",
+              "Xem thông báo " + icon("arrow-right"),
+              "dashboard-alert-link",
+              'aria-label="Xem thông báo"',
+            )
+          : "") +
+        "</section>"
+      : "";
+  const lead = metricList(dashboardLead, "dashboard-lead");
   $("main").innerHTML =
-    '<div class="heading"><div><h2>Tổng quan vận hành</h2><div class="muted">' +
+    '<div class="dashboard"><div class="heading dashboard-heading"><div><h2>Tổng quan vận hành</h2><time class="muted">' +
     esc(
       new Intl.DateTimeFormat("vi-VN", {
         weekday: "long",
@@ -700,50 +792,65 @@ async function dashboard() {
         timeZone: "Asia/Ho_Chi_Minh",
       }).format(new Date()),
     ) +
-    "</div></div>" +
-    btn(
-      "reload",
-      icon("arrow-clockwise") + " Làm mới",
-      "btn btn-light border",
-    ) +
-    '</div><div class="metrics">' +
-    cards.slice(0, 4).join("") +
+    "</time></div>" +
+    dashboardReload() +
     "</div>" +
-    chartPanels +
-    '<div class="metrics">' +
-    cards.slice(4).join("") +
-    "</div>" +
+    lead +
+    (primary || attention
+      ? '<div class="dashboard-overview">' +
+        attention +
+        chartPanel(primary, true) +
+        "</div>"
+      : "") +
+    sections +
     (notices.length
-      ? '<section class="box p-3"><h3>Nhắc việc</h3>' +
+      ? '<section class="dashboard-table"><h3>Nhắc việc</h3>' +
         table(notices, ["name", "expiry", "status"]) +
         "</section>"
       : "") +
     (alerts.length
-      ? '<div class="box"><h3>Lô cần chú ý</h3>' +
+      ? '<section class="dashboard-table"><h3>Lô cần chú ý</h3>' +
         table(alerts, ["code", "name", "expiry", "status"]) +
-        "</div>"
-      : "");
+        "</section>"
+      : "") +
+    (!lead && !primary && !attention && !sections
+      ? '<p class="empty">Chưa có số liệu tổng quan.</p>'
+      : "") +
+    "</div>";
+
   plots.forEach(([title, rows], j) => {
-    const ring = /Kết quả|Tình trạng/.test(title),
-      colors = ["#15803d", "#f59e0b", "#60a5fa", "#14b8a6", "#a78bfa"];
+    const ring = /Kết quả|Tình trạng/.test(title);
+    const statusColors = {
+      APPROVED: "#15803d",
+      RECEIVED: "#15803d",
+      DELIVERED: "#15803d",
+      COMPLETED: "#15803d",
+      CONFIRMED: "#256b84",
+      SUBMITTED: "#a85d04",
+      DRAFT: "#687789",
+      CANCELLED: "#59495c",
+      REJECTED: "#ad3836",
+      Đạt: "#15803d",
+      "Không đạt": "#ad3836",
+    };
+    const palette = ["#41987d", "#805267", "#463f69", "#a85d04", "#3b6f89"];
     charts.push(
       new Chart($("#chart" + j), {
         type: ring ? "doughnut" : "bar",
         data: {
-          labels: rows.map((r) =>
-            /^\d{4}-\d{2}$/.test(r.label)
-              ? r.label.slice(5) + "/" + r.label.slice(0, 4)
-              : fmt("label", r.label),
-          ),
+          labels: rows.map((r) => dashboardLabel(r.label)),
           datasets: [
             {
               label: title,
               data: rows.map((r) => +r.value),
               backgroundColor: ring
-                ? colors
-                : rows.map((_, i) => ["#15803d", "#46b178", "#8ad4af"][i % 3]),
-              borderRadius: 6,
-              maxBarThickness: 54,
+                ? rows.map(
+                    ({ label }, index) =>
+                      statusColors[label] || palette[index % palette.length],
+                  )
+                : "#15803d",
+              borderRadius: ring ? 2 : 4,
+              maxBarThickness: 48,
             },
           ],
         },
@@ -751,15 +858,22 @@ async function dashboard() {
           locale: "vi-VN",
           indexAxis: "x",
           maintainAspectRatio: false,
-          plugins: { legend: { display: ring, position: "right" } },
+          animation: false,
+          plugins: { legend: { display: ring, position: "bottom" } },
           scales: ring
             ? {}
             : {
-                x: { grid: { display: false }, ticks: { maxRotation: 35 } },
+                x: {
+                  grid: { display: false },
+                  ticks: { maxRotation: 30, autoSkip: true },
+                },
                 y: {
                   beginAtZero: true,
-                  ticks: { maxTicksLimit: 5 },
-                  grid: { color: "#eef2f5" },
+                  ticks: {
+                    maxTicksLimit: 5,
+                    callback: (value) => axisNumber.format(value),
+                  },
+                  grid: { color: "#e4ebe7" },
                 },
               },
         },
@@ -1893,7 +2007,13 @@ document.addEventListener("click", async (e) => {
       case "group":
         b.nextElementSibling.hidden = !b.nextElementSibling.hidden;
         break;
-      case "reload":
+      case "reload": {
+        const restoreFocus =
+          b === document.activeElement && b.closest(".dashboard");
+        await route();
+        if (restoreFocus) $('.dashboard [data-act="reload"]')?.focus();
+        break;
+      }
       case "reset":
         await route();
         break;
